@@ -7,23 +7,31 @@ import (
 	"github.com/y-maeda1116/template-go-cross/internal/core"
 )
 
+// sayHelloFunc はあいさつ生成処理。テストで差し替えられるようにしている。
+type sayHelloFunc func(name string) (string, error)
+
 func NewHelloCommand() *cobra.Command {
+	return newHelloCommand(core.NewService().SayHello)
+}
+
+func newHelloCommand(sayHello sayHelloFunc) *cobra.Command {
 	var name string
 
 	cmd := &cobra.Command{
 		Use:   "hello",
 		Short: "Say hello",
-		Run: func(cmd *cobra.Command, args []string) {
+		// 実行時エラーでは使い方を表示しない（エラーは cobra が標準エラーに出す）
+		SilenceUsage: true,
+		RunE: func(cmd *cobra.Command, args []string) error {
 			if name == "" {
 				name = "World"
 			}
-			svc := core.NewService()
-			msg, err := svc.SayHello(name)
+			msg, err := sayHello(name)
 			if err != nil {
-				_, _ = fmt.Fprintf(cmd.ErrOrStderr(), "Error: %v\n", err) //nolint:errcheck
-				return
+				return err
 			}
-			fmt.Println(msg)
+			_, err = fmt.Fprintln(cmd.OutOrStdout(), msg)
+			return err
 		},
 	}
 
