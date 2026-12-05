@@ -14,8 +14,10 @@ jobs:
     name: Go Security
     uses: ./.github/workflows/reusable-go-security.yml
     with:
-      go-version: "1.26"
-      golangci-lint-version: "v2.11.4"
+      # go.mod の go 指示 (1.27.4) 以上の Go 必須。golangci-lint は go.mod の
+      # バージョン以上の Go でビルドされた版であること (v2.11.4 は go1.26.1 ビルドのためロード不可)。
+      go-version: "1.27"
+      golangci-lint-version: "v2.15.0"
 
   secret-scan:
     name: Secret Scan
