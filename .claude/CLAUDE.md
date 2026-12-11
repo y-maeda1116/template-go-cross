@@ -81,5 +81,5 @@ make mocks                   # モック生成（mockgen）
 ### GitHub Actions
 
 - `test.yml`: Ubuntu 22.04 でテスト + レース検出 + カバレッジ
-- `build-cli.yml`: Linux/macOS/Windows 向け CLI クロスビルド
-- `build-desktop.yml`: Linux(Ubuntu 22.04)/macOS/Windows 向け Desktop ビルド
+- `build-cli.yml`: Linux 上で Linux/macOS/Windows 向けに CLI をクロスコンパイル。テストは Windows（PR）と macOS（main への push・週 1 回・手動）
+- `build-desktop.yml`: Linux(Ubuntu 22.04)/Windows 向け Desktop ビルド。macOS は main への push・週 1 回・手動のときだけ（混雑で取り消され、PR の自動マージを止めるため）
