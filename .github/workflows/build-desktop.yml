@@ -1,11 +1,19 @@
 # .github/workflows/build-desktop.yml
 name: Build Desktop
 
+# デスクトップ (Wails) は OS ごとのネイティブのツールチェーンが要るので、各 OS で
+# ビルドする。ただし macOS は PR では動かさず、main への push・週 1 回・手動で行う。
+# macOS の実行環境は混雑時に割り当てられず取り消されることがあり、PR で動かすと
+# Dependabot の自動マージが止まる原因になるため。
+
 on:
   push:
     branches: [ main, develop ]
   pull_request:
     branches: [ main, develop ]
+  schedule:
+    - cron: "37 21 * * 0" # 毎週月曜 06:37 JST
+  workflow_dispatch:
 
 permissions:
   contents: read
@@ -15,11 +23,14 @@ jobs:
     runs-on: ${{ matrix.os }}
 
     strategy:
+      fail-fast: false
       matrix:
-        os: [ubuntu-22.04, macos-latest, windows-latest]
+        os: ${{ github.event_name == 'pull_request' && fromJSON('["ubuntu-22.04", "windows-latest"]') || fromJSON('["ubuntu-22.04", "windows-latest", "macos-latest"]') }}
 
     steps:
     - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      with:
+        persist-credentials: false
 
     - name: Set up Go
       uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
@@ -38,8 +49,12 @@ jobs:
         key: ${{ runner.os }}-node-${{ hashFiles('**/cmd/desktop/frontend/package-lock.json') }}
 
     - name: Install Wails CLI
-      # go.mod の wails/v2 バージョンに合わせる (@latest は再現性を損なうため禁止)
-      run: go install github.com/wailsapp/wails/v2/cmd/wails@v2.16.0
+      # go.mod の wails/v2 と同じ版を入れる (@latest は再現性を損なうため禁止)。
+      # 版は go.mod から読むので、Dependabot が wails/v2 を上げても食い違わない
+      run: |
+        version=$(go list -m -f '{{.Version}}' github.com/wailsapp/wails/v2)
+        go install "github.com/wailsapp/wails/v2/cmd/wails@${version}"
+      shell: bash
 
     - name: Install system dependencies
       run: |
