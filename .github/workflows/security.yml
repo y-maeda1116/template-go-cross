@@ -5,6 +5,10 @@ on:
     branches: [main]
   pull_request:
     branches: [main]
+  schedule:
+    # 新しく公表された脆弱性で main が赤くなったことに、PR が無くても気づけるようにする
+    - cron: "23 21 * * 0" # 毎週月曜 06:23 JST
+  workflow_dispatch:
 
 permissions:
   contents: read
@@ -12,13 +16,21 @@ permissions:
 jobs:
   go-security:
     name: Go Security
+    # reusable の既定値 (security-base で管理: Go 1.26.x / golangci-lint v2.13.2) は
+    # go.mod の go 指示 (1.27.4) に届かないため、このリポジトリでは上書きする。
+    # golangci-lint は go.mod のバージョン以上の Go でビルドされた版であること
+    # (v2.11.4 は go1.26.1 ビルドのためロード不可)。security-base の既定値が
+    # 1.27 系に上がったら、この with: ごと削除してよい。
     uses: ./.github/workflows/reusable-go-security.yml
     with:
-      # go.mod の go 指示 (1.27.4) 以上の Go 必須。golangci-lint は go.mod の
-      # バージョン以上の Go でビルドされた版であること (v2.11.4 は go1.26.1 ビルドのためロード不可)。
       go-version: "1.27"
       golangci-lint-version: "v2.15.0"
 
   secret-scan:
     name: Secret Scan
     uses: ./.github/workflows/reusable-secret-scan.yml
+
+  # ワークフロー自体の検査 (SHA ピン留め・シェルスクリプト)
+  workflow-lint:
+    name: Workflow Lint
+    uses: ./.github/workflows/reusable-workflow-lint.yml
