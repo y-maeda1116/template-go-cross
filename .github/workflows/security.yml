@@ -16,8 +16,15 @@ permissions:
 jobs:
   go-security:
     name: Go Security
-    # Go と golangci-lint のバージョンは reusable の既定値 (security-base で管理) に従う
+    # reusable の既定値 (security-base で管理: Go 1.26.x / golangci-lint v2.13.2) は
+    # go.mod の go 指示 (1.27.4) に届かないため、このリポジトリでは上書きする。
+    # golangci-lint は go.mod のバージョン以上の Go でビルドされた版であること
+    # (v2.11.4 は go1.26.1 ビルドのためロード不可)。security-base の既定値が
+    # 1.27 系に上がったら、この with: ごと削除してよい。
     uses: ./.github/workflows/reusable-go-security.yml
+    with:
+      go-version: "1.27"
+      golangci-lint-version: "v2.15.0"
 
   secret-scan:
     name: Secret Scan
