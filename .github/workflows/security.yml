@@ -16,14 +16,14 @@ permissions:
 jobs:
   go-security:
     name: Go Security
-    # v1.0.0 の既定値 (Go 1.27.x / golangci-lint v2.16.0 / govulncheck v1.11.0) を使う
-    uses: y-maeda1116/security-base/.github/workflows/reusable-go-security.yml@87ef71874a86ea813f42d0aefab018ed53c59a70 # v1.0.0
+    # v1.2.0 の既定値 (Go 1.27.x / golangci-lint v2.16.0 / govulncheck v1.11.0) を使う
+    uses: y-maeda1116/security-base/.github/workflows/reusable-go-security.yml@da113125ba5245b5a18bf5d0d130beec6ab43749 # v1.2.0
 
   secret-scan:
     name: Secret Scan
-    uses: y-maeda1116/security-base/.github/workflows/reusable-secret-scan.yml@87ef71874a86ea813f42d0aefab018ed53c59a70 # v1.0.0
+    uses: y-maeda1116/security-base/.github/workflows/reusable-secret-scan.yml@da113125ba5245b5a18bf5d0d130beec6ab43749 # v1.2.0
 
   # ワークフロー自体の検査 (SHA ピン留め・シェルスクリプト)
   workflow-lint:
     name: Workflow Lint
-    uses: y-maeda1116/security-base/.github/workflows/reusable-workflow-lint.yml@87ef71874a86ea813f42d0aefab018ed53c59a70 # v1.0.0
+    uses: y-maeda1116/security-base/.github/workflows/reusable-workflow-lint.yml@da113125ba5245b5a18bf5d0d130beec6ab43749 # v1.2.0
